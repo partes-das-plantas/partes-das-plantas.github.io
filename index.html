@@ -1,0 +1,99 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>As Partes das Plantas</title>
+<style>
+@font-face{font-family:Fonte;font-weight:200 900;src:url(arquivos/fonte.ttf)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#a9e0fa;font-family:Fonte,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#u{--u:min(1vw,1.78vh)}
+#tela{position:fixed;inset:0;transition:opacity .5s}
+h1{position:absolute;left:0;right:0;top:7vh;margin:0;text-align:center;line-height:1;font-weight:900;pointer-events:none}
+h1 span{display:block;paint-order:stroke fill;-webkit-text-stroke:calc(var(--u)*1.5) #fff;filter:drop-shadow(0 calc(var(--u)*.45) 0 rgba(38,92,45,.28))}
+h1 .a{font-size:calc(var(--u)*5);color:#c2621b}h1 .b{font-size:calc(var(--u)*10.5);color:#2f8f3a;margin-top:calc(var(--u)*.4)}
+h1 i{font-style:normal;display:inline-block;animation:pula 3.6s ease-in-out infinite;animation-delay:calc(var(--n)*.12s)}
+@keyframes pula{0%,30%,100%{transform:none}12%{transform:translateY(-9%) rotate(-3deg)}}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#jogar{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.35em;padding:.36em .85em .42em .7em;font-size:calc(var(--u)*5.5);font-weight:900;color:#fff;background:linear-gradient(#ffb23e,#f7761f 55%,#e85f0c);border-radius:9em;box-shadow:0 0 0 .13em #fff,0 .27em 0 .13em #b9480a,0 .45em .5em .1em rgba(40,60,10,.35);text-shadow:0 .05em 0 #b9480a;animation:bate 1.7s ease-in-out infinite}
+#jogar svg{width:.72em;height:.8em}
+@keyframes bate{50%{transform:translate(-50%,-50%) scale(1.06)}}
+#jogar:active{animation:none;transform:translate(-50%,-44%)}
+button:focus-visible{outline:5px solid #2f6fb0;outline-offset:10px}
+#aula{position:fixed;inset:0;background:#0b1f4d;display:none}#aula.on{display:block}#aula .cant:not(#rejogo){color:#0b1f4d}
+video{width:100%;height:100%;object-fit:contain;display:block}
+.cant{position:absolute;top:max(14px,env(safe-area-inset-top));padding:.5em 1em;min-height:44px;font-size:17px;font-weight:800;border-radius:9em;background:rgba(255,255,255,.9);color:#23602c}
+#volta{left:14px}#pausa{right:14px}
+#play{position:absolute;left:50%;top:50%;width:calc(min(100vw,177.78vh)*.38);height:calc(min(100vw,177.78vh)*.17);transform:translate(-50%,-50%);background:transparent;border-radius:9em;display:none}#play.on{display:block}
+#aviso{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:22px;text-align:center;background:rgba(20,70,35,.82);color:#fff;font-size:clamp(24px,4vw,46px);font-weight:800;padding:20px}#aviso.on{display:grid}
+#aviso button{font-size:.7em;font-weight:900;padding:.6em 1.3em;border-radius:9em;background:#ffc93c;color:#5a3208}
+#jogoui,#sair,#tchau{display:none}
+.jogando #tela h1,.jogando #jogar{display:none}.jogando #jogoui{display:block}
+.ic{--c:#ff8a1f;--b:#c45a05;width:calc(var(--u)*6.6);height:calc(var(--u)*6.6);min-width:48px;min-height:48px;padding:0;border-radius:30%;background:linear-gradient(color-mix(in srgb,var(--c) 72%,#fff),var(--c) 60%);border:max(3px,calc(var(--u)*.42)) solid #fff;box-shadow:0 calc(var(--u)*.6) 0 var(--b),0 calc(var(--u)*1) calc(var(--u)*1) rgba(20,50,20,.35);display:grid;place-items:center;transition:transform .12s}
+.ic svg{width:66%;height:66%;display:block}.ic:hover{transform:scale(1.07) rotate(-3deg)}.ic:active{transform:translateY(calc(var(--u)*.4))}
+#menu{position:fixed;left:max(calc(var(--u)*1.4),env(safe-area-inset-left));top:calc(var(--u)*1.2);display:flex;gap:calc(var(--u)*1.2)}
+#ouvir{position:fixed;right:max(calc(var(--u)*1.4),env(safe-area-inset-right));top:calc(var(--u)*1.2)}
+#legenda{position:fixed;left:50%;bottom:calc(var(--u)*1);transform:translateX(-50%);max-width:94vw;width:max-content;margin:0;padding:.42em 1.1em;border-radius:1.6em;background:#fffdf3;border:max(3px,calc(var(--u)*.35)) solid #ffb23e;color:#33502b;font-size:max(15px,calc(var(--u)*1.75));line-height:1.25;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 .25em .7em rgba(20,50,20,.3)}
+.jan{position:fixed;inset:0;place-items:center;background:rgba(18,60,34,.62)}.jan.on{display:grid!important}
+.jan>div{background:#fffdf3;border:calc(var(--u)*.9) solid #ffb23e;border-radius:calc(var(--u)*4.5);padding:calc(var(--u)*3.4) calc(var(--u)*5);text-align:center;display:grid;gap:calc(var(--u)*3);justify-items:center;box-shadow:0 calc(var(--u)*1) 0 #c97a12,0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.35);animation:entra .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes entra{from{transform:scale(.6);opacity:0}}
+.jan p{margin:0;font-weight:900;font-size:calc(var(--u)*4.4);line-height:1.1;color:#2f6b2a}.jan .par{display:flex;gap:calc(var(--u)*3)}
+.jan button{font-weight:900;font-size:calc(var(--u)*4);color:#fff;min-width:calc(var(--u)*17);min-height:48px;padding:.28em .8em .36em;border-radius:9em;border:calc(var(--u)*.6) solid #fff;background:var(--c);box-shadow:0 calc(var(--u)*.8) 0 var(--b)}.jan button:active{transform:translateY(calc(var(--u)*.5))}
+#sim,#outra{--c:#2b9a3e;--b:#1a6a29}#nao{--c:#df2f2f;--b:#9c1a1a}
+#rejogo{position:absolute;left:50%;transform:translateX(-50%);top:14px;display:none;background:#ffb23e;color:#5a3208}
+#gira{display:none}
+@media (orientation:portrait){.jogando #gira{display:block;position:fixed;left:50%;top:16%;transform:translateX(-50%);width:86vw;text-align:center;font-weight:800;font-size:20px;color:#fff;background:#2f7d2b;border-radius:1em;padding:.6em;margin:0}.jogando #menu,.jogando #ouvir{--u:1.6vw}#legenda{width:92vw;bottom:14%}}
+@media (orientation:portrait){#u{--u:min(1.55vw,1vh)}h1{top:9vh}#jogar{top:86%;font-size:calc(var(--u)*7.5)}h1 .b{font-size:calc(var(--u)*11)}}
+@media (prefers-reduced-motion:reduce){h1 i,#jogar,.jan>div{animation:none}}
+</style></head><body><div id="u">
+<div id="tela"><canvas id="c"></canvas><h1 aria-label="As Partes das Plantas"><span class="a" aria-hidden="true">As Partes das</span><span class="b" aria-hidden="true" id="pl"></span></h1>
+<button id="jogar"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2.5v17L18 11z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>INICIAR</button></div>
+<div id="jogoui"><nav id="menu" aria-label="Menu do jogo">
+<button class="ic" id="casa" style="--c:#ff8a1f;--b:#b95205" aria-label="Voltar para a tela inicial" title="Início"><svg viewBox="0 0 48 48"><path d="M24 5 4 23h6v18a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V23h6z" fill="#fff"/><path d="M19 43V30a5 5 0 0 1 10 0v13z" fill="#c45a05"/><path d="M33 7h5v9l-5-4.500z" fill="#fff"/></svg></button>
+<button class="ic" id="livro" style="--c:#2b9be6;--b:#13629c" aria-label="Ver a história de novo" title="História"><svg viewBox="0 0 48 48"><path d="M24 12C18 7 10 6 4 7v31c7-1 14 0 20 4 6-4 13-5 20-4V7c-6-1-14 0-20 5z" fill="#fff"/><path d="M24 12v30M10 15c4 0 7 1 10 3M10 23c4 0 7 1 10 3M38 15c-4 0-7 1-10 3M38 23c-4 0-7 1-10 3" fill="none" stroke="#1c78ba" stroke-width="3" stroke-linecap="round"/></svg></button>
+<button class="ic" id="porta" style="--c:#a04fe0;--b:#66269c" aria-label="Sair do jogo" title="Sair"><svg viewBox="0 0 48 48"><rect x="10" y="4" width="28" height="40" rx="4" fill="#fff"/><path d="M15 9 31 13v30l-16-4z" fill="#ffd45c"/><circle cx="27" cy="27" r="2.600" fill="#7a3a00"/></svg></button></nav>
+<button class="ic" id="ouvir" style="--c:#2fae4a;--b:#1b7430" aria-label="Ouvir de novo" title="Ouvir de novo"><svg viewBox="0 0 48 48"><path d="M5 18h9L26 8v32L14 30H5z" fill="#fff"/><path d="M32 17c4 4 4 10 0 14M37 11c8 7 8 19 0 26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+<p id="legenda" aria-live="polite"></p><p id="gira">Vire o celular de lado para jogar melhor!</p></div>
+<div id="sair" class="jan" role="dialog" aria-modal="true" aria-labelledby="ps"><div><p id="ps">Você quer sair do jogo?</p><div class="par"><button id="sim">Sim</button><button id="nao">Não</button></div></div></div>
+<div id="tchau" class="jan" role="dialog" aria-modal="true" aria-labelledby="pt"><div><p id="pt">Até logo, cientista!<br>A plantinha vai esperar você.</p><button id="outra">Voltar ao início</button></div></div>
+<div id="aula"><video id="v" src="arquivos/aula.mp4" preload="auto" playsinline></video><button class="cant" id="volta">Início</button><button class="cant" id="pausa">Pausar</button><button id="play" aria-label="Play, começar o jogo"></button>
+<button class="cant" id="rejogo">Voltar ao jogo</button></div></div>
+<script src="arquivos/desenhos.js"></script><script src="arquivos/jogo.js"></script>
+<script>
+const $=i=>document.getElementById(i),v=$('v'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+[...'Plantas'].forEach((l,n)=>{const i=document.createElement('i');i.textContent=l;i.style.setProperty('--n',n);i.style.color=['#e8437f','#f07a1c','#d99a00','#2f9e44','#1c8fc9','#7a4fc9','#e8437f'][n];$('pl').append(i)});
+const R=rnd(5),cores=[['#ff8fc0','#ffd3e6'],['#b48cf2','#e3d3ff'],['#ff9a5c','#ffd9b8'],['#6fb7f5','#d2eaff'],['#ffe06a','#fff5c4']];
+const jardim=[...Array(64)].map((_,i)=>({x:-660+i*51+R()*26,h:42+R()*74,c:cores[R()*5|0],s:.62+R()*.5,y:R()*26})),petalas=[...Array(26)].map(()=>[R(),R(),R(),cores[R()*5|0][0]]);
+function flor(x,y,h,s,c,t){const b=Math.sin(t*1.5+x)*6;g.strokeStyle='#3f8f33';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x,y-h*.6,x+b,y-h);g.stroke();folha(x,y-h*.35,.34,-.5);folha(x,y-h*.3,.34,Math.PI+.5);
+ at(x+b,y-h,s,b*.02,()=>{for(let i=0;i<7;i++){g.save();g.rotate(i*TAU/7);g.beginPath();g.ellipse(25,0,21,13,0,0,TAU);g.fillStyle=lin(6,0,46,0,...c);g.fill();g.restore()}circ(0,0,14,rad(-4,-4,18,'#fff2a8','#ffb92e'))})}
+function borboleta(x,y,s,c,t){at(x,y,s,.25*Math.sin(t),()=>{const a=.35+.65*Math.abs(Math.sin(t*7));for(const l of [-1,1]){g.save();g.scale(l*a,1);for(const [X,Y,r,q] of [[30,-18,30,0],[24,20,21,1]]){circ(X,Y,r,c[q]);circ(X+5,Y,r*.42,'rgba(255,255,255,.6)')}g.restore()}g.fillStyle='#4a3020';g.beginPath();g.ellipse(0,0,6,28,0,0,TAU);g.fill();g.strokeStyle='#4a3020';g.lineWidth=3;for(const l of [-1,1]){g.beginPath();g.moveTo(0,-24);g.quadraticCurveTo(l*8,-42,l*17,-46);g.stroke()}})}
+function abelha(x,y,t,l){at(x,y,1,0,()=>{g.scale(l,1);g.fillStyle='rgba(255,255,255,.8)';for(const a of [-.5,.25]){g.save();g.rotate(a+.25*Math.sin(t*38));g.beginPath();g.ellipse(-2,-34,13,24,0,0,TAU);g.fill();g.restore()}g.save();g.beginPath();g.ellipse(0,0,36,25,0,0,TAU);g.fillStyle='#ffcf33';g.fill();g.clip();g.fillStyle='#4a3020';g.fillRect(-22,-30,11,60);g.fillRect(-2,-30,11,60);g.restore();circ(23,-5,4.5,'#3a2417');g.strokeStyle='#3a2417';g.lineWidth=3;g.beginPath();g.arc(23,5,6,.2,2.2);g.stroke()})}
+let esc,larg_,pe,chao,e,d,pl,fundo,frente;const nuv=nuvens.splice(0),flores=[];
+// o que nao se mexe e desenhado uma vez so, para a tela ficar leve
+function foto(w,h2,fn){const w0=cv.width,h0=cv.height;cv.width=w;cv.height=h2;fn();const o=document.createElement('canvas');o.width=w;o.height=h2;o.getContext('2d').drawImage(cv,0,0);cv.width=w0;cv.height=h0;return o}
+const base=()=>g.setTransform(esc,0,0,esc,cv.width/2-960*esc,0);
+function tam(){if(Jogo.ligado())return;const q=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*q;cv.height=innerHeight*q;esc=cv.height/1080;larg_=cv.width/esc;pe=larg_<1080;chao=pe?800:790;e=960-larg_/2;d=960+larg_/2;
+ pl=pe?[[960,.82]]:[[e+Math.max(235,larg_*.13),.98],[d-Math.max(190,larg_*.105),.6]];
+ fundo=foto(cv.width,cv.height,()=>{base();g.save();g.translate(0,chao-CHAO);ceu(2);g.restore();g.globalAlpha=.42;g.lineWidth=30;['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#b197fc'].forEach((c,i)=>{g.strokeStyle=c;g.beginPath();g.arc(960,chao+60,(pe?430:760)-i*29,Math.PI,TAU);g.stroke()})});
+ frente=foto(cv.width,cv.height,()=>{base();g.save();g.translate(0,chao-CHAO);terra(2);g.restore();for(const [x,s] of pl)at(x,chao,s,0,()=>{g.scale(.8,.62);desRaizes(1.3,0)})});
+ flores.length=0;for(const f of jardim)if(f.x>e-60&&f.x<d+60&&!pl.some(p=>Math.abs(p[0]-f.x)<46))flores.push([f.x,foto(Math.ceil(130*esc),Math.ceil(190*esc),()=>{g.setTransform(esc,0,0,esc,65*esc,180*esc);flor(0,0,f.h,f.s,f.c,0)})]);if(calmo)quadro(2)}
+function quadro(t){g.setTransform(1,0,0,1,0,0);g.drawImage(fundo,0,0);base();for(const [x,y,s] of nuv)nuvem(e-150+((x-e)*1+t*9+9200)%(larg_+300),y+60,s);
+ g.setTransform(1,0,0,1,0,0);g.drawImage(frente,0,0);base();
+ for(const [x,o] of flores){g.save();g.translate(x,chao+6);g.rotate(.06*Math.sin(t*1.5+x));g.drawImage(o,-65,-180,130,190);g.restore()}
+ for(const [x,s] of pl)at(x,chao,s,0,()=>planta(t,{k:1}));
+ for(const [a,b,c,q] of petalas){const y=((b*1080+t*(26+c*30))%860)-40,x=e+((a*larg_+Math.sin(t*.8+c*9)*46+larg_)%larg_);at(x,y,.8,t*(c-.5)*2+c*6,()=>{g.globalAlpha=.85;g.fillStyle=q;g.beginPath();g.ellipse(0,0,14,8,0,0,TAU);g.fill()})}
+ const m=pe?.3:.36;borboleta(960+larg_*m*Math.sin(t*.31),(pe?430:470)+70*Math.sin(t*.9),.95,['#ff7eb6','#ffc2dd'],t);borboleta(960-larg_*.3*Math.cos(t*.23),(pe?560:610)+50*Math.sin(t*1.1+2),.75,['#8f7bf0','#cfc4ff'],t+3);
+ abelha(960+larg_*(pe?.32:.24)*Math.cos(t*.37),(pe?330:395)+22*Math.sin(t*1.3),t,Math.sin(t*.37)>0?-1:1)}
+tam();addEventListener('resize',tam);let vivo=true;function anda(ms){if(!vivo)return;quadro(calmo?2:ms/1000+2);if(!calmo)requestAnimationFrame(anda)}requestAnimationFrame(anda);
+const som=(n,k)=>{const a=new Audio('arquivos/'+n+'.mp3');a.volume=k;a.play().catch(()=>{})};
+$('jogar').onclick=()=>{som('pop',.7);som('brilho',.5);$('tela').style.opacity=0;$('tela').style.pointerEvents='none';setTimeout(()=>{vivo=false;$('tela').style.visibility='hidden';$('aula').classList.add('on');v.currentTime=0;v.play();$('pausa').focus({preventScroll:true})},520)};
+let doLivro=false;
+function inicio(){Jogo.desliga();doLivro=false;$('rejogo').style.display='none';v.pause();$('aula').classList.remove('on');$('play').classList.remove('on');$('tchau').classList.remove('on');$('tela').removeAttribute('style');tam();if(!vivo){vivo=true;requestAnimationFrame(anda)}}
+function jogar(){som('pop',.7);v.pause();$('aula').classList.remove('on');$('play').classList.remove('on');$('rejogo').style.display='none';$('tela').removeAttribute('style');vivo=false;Jogo.liga(nuv,doLivro);doLivro=false}
+$('volta').onclick=inicio;$('pausa').onclick=()=>v.paused?v.play():v.pause();$('play').onclick=$('rejogo').onclick=jogar;
+$('casa').onclick=()=>{som('pop',.7);inicio()};$('ouvir').onclick=()=>Jogo.repete();
+$('livro').onclick=()=>{som('pop',.7);Jogo.desliga();doLivro=true;$('tela').style.visibility='hidden';$('aula').classList.add('on');$('rejogo').style.display='block';v.currentTime=0;v.play()};
+const fecha=()=>{$('sair').classList.remove('on');Jogo.pausa(false);$('porta').focus({preventScroll:true})};
+$('porta').onclick=()=>{som('pop',.7);Jogo.pausa(true);$('sair').classList.add('on');$('nao').focus()};
+$('nao').onclick=()=>{som('pop',.7);fecha()};$('sim').onclick=()=>{som('pop',.7);$('sair').classList.remove('on');Jogo.desliga();$('tela').style.visibility='hidden';$('tchau').classList.add('on');$('outra').focus()};
+$('outra').onclick=()=>{som('pop',.7);inicio()};addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sair').classList.contains('on'))fecha()});
+v.onplay=()=>$('pausa').textContent='Pausar';v.onpause=()=>$('pausa').textContent='Continuar';
+v.ontimeupdate=v.onseeked=v.onended=()=>$('play').classList.toggle('on',v.currentTime>78.1);
+if(location.hash==='#jogo')jogar();
+</script></body></html>
